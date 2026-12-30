@@ -1,0 +1,47 @@
+name: Import approved book artwork
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and extract approved JPEGs
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import zipfile, json, re
+          parts = [Path(f'artwork-import-{i:02d}.zip') for i in range(1, 7)]
+          assert all(p.is_file() for p in parts), 'Six archive parts are required'
+          seen = set()
+          for part in parts:
+              with zipfile.ZipFile(part) as z:
+                  assert z.testzip() is None, f'Invalid archive: {part}'
+                  for f in z.infolist():
+                      name = f.filename
+                      assert name == 'artwork/manifest.json' or re.fullmatch(r'artwork/(covers|spines)/[0-9]{3}[.]jpg', name), name
+                      assert name not in seen and not f.is_dir(), name
+                      seen.add(name)
+                      out = Path(name)
+                      out.parent.mkdir(parents=True, exist_ok=True)
+                      out.write_bytes(z.read(f))
+          manifest = json.loads(Path('artwork/manifest.json').read_text())
+          expected = {'artwork/manifest.json'} | {'artwork/' + item['file'] for book in manifest.values() for item in book.values()}
+          assert len(manifest) == 508 and expected == seen and len(seen) == 1012
+          assert len(list(Path('artwork/covers').glob('*.jpg'))) == 508
+          assert len(list(Path('artwork/spines').glob('*.jpg'))) == 503
+          print('Validated 508 covers and 503 spines')
+          PY
+      - name: Commit validated images and remove staging archives
+        shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add artwork
+          git rm -- artwork-import-0[1-6].zip
+          git commit -m 'Import 1011 authorized Minumsa book artwork files'
+          git push origin HEAD:main
