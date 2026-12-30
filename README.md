@@ -43,7 +43,10 @@ python3 update_catalog.py
 - 인터랙션 영감: [MengTo / complete-shelf](https://github.com/mengto/complete-shelf) — 천 표지, 책장 탐색, 3D 도서 상세 보기 아이디어. 해당 저장소에서 별도 라이선스 파일을 확인하지 못해 코드, 커버 이미지, 텍스처 또는 음원을 가져오지 않았습니다. 이 프로젝트는 CSS와 순수 JavaScript로 독립 구현했습니다.
 - 가상 표지는 등록된 실제 민음사 표지를 복제한 것이 아닙니다.
 
-## 실물 이미지 지원 (v1.2)
+## 실물 이미지 지원 (v1.3)
+
+- 사용자 제공 및 재배포 권한 확인된 알라딘 상품 이미지 1,011장(앞표지 508장, 책등 503장)을 `artwork/covers/`, `artwork/spines/`에 저장합니다. 145·146·150·238·476번의 미확보 책등은 예스24 연동으로 보완합니다.
+- 등록된 사용자 사진 → 저장 이미지 → 예스24 조회 → 가상 이미지 순으로 표시합니다. 정적 이미지로 표시할 수 있는 면은 예스24에 요청하지 않습니다. 원본 JPG를 유지하고 브라우저 지연 로딩과 캐싱을 활용합니다.
 
 - 책장 / 표지 갤러리 / 목록 보기와 3D 뷰어에 앞표지, 책등, 뒤표지를 적용할 수 있습니다.
 - 상세 화면의 **실물 이미지 등록 / 변경**에서 JPEG, PNG, WebP 사진을 등록합니다. 브라우저 IndexedDB에만 보관되며 서버나 공개 GitHub에는 올라가지 않습니다. 설정의 일괄 등록은 `044-front.jpg`, `044-spine.png`, `044-back.webp` 형태의 파일명을 지원합니다. 사진은 1,200px 이하로 축소 저장합니다.
@@ -59,7 +62,7 @@ python3 update_catalog.py
 1. https://developers.yes24.com/ 에서 본인의 API Key를 발급합니다.
 2. Cloudflare Workers에서 이 저장소를 연결해 `minumsa-artwork` Worker를 생성합니다. 필요한 설정은 `wrangler.jsonc`입니다.
 3. Worker Settings → Variables and Secrets에서 이름 `YES24_API_KEY`로 **Secret**을 등록합니다. 키를 GitHub 코드나 정적 HTML, 채팅 등에 저장하지 마세요.
-4. 배포된 Worker(https://minumsa-artwork.hhthoreau.workers.dev)는 웹사이트 기본값으로 연결됩니다. 웹사이트 설정 → 예스24 공식 이미지 연동에서 연결 상태를 확인하거나 연결을 해제할 수 있습니다.
+4. 배포된 Worker(`https://minumsa-artwork.hhthoreau.workers.dev`)는 웹사이트 기본값으로 연결됩니다. 웹사이트 설정 → 예스24 공식 이미지 연동에서 연결 상태를 확인하거나 연결을 해제할 수 있습니다.
 5. Cloudflare Rate Limiting binding `ART_RATE_LIMIT`이 동작해야 합니다. 호출 허용 출처는 현재 GitHub Pages 도메인으로 한정하고, 권번 범위 제한 및 IP별 요청 제한을 적용합니다. 공개 서버이므로 Origin 제한만으로 인증을 대체하지 않습니다.
 
 ISBN은 확인된 44번만 입력되어 있습니다. 나머지는 제목, 저자, 출판사, 시리즈를 엄격히 대조하고 고유 후보가 없으면 미확인으로 처리합니다. 실제 전권의 이미지 제공 여부와 API 응답을 별도 검증해야 합니다. 기존 데이터 파일과 독서 기록은 유지됩니다.
