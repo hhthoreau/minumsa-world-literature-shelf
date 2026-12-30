@@ -157,7 +157,7 @@ let lastCols=cols(), resizeTimer;window.addEventListener("resize",()=>{clearTime
 // All user artwork remains local. API assets are transient URL responses, never saved in the catalog.
 const FACES=["front","spine","back"], FACE_NAMES={front:"앞표지",spine:"책등",back:"뒤표지"};
 const ART_PREF="minumsa.shelf.art-endpoint.v1";
-const officialEndpoint=""; // Set only to the deployed, authorized API backend.
+const officialEndpoint="https://minumsa-artwork.hhthoreau.workers.dev"; // Deployed official API backend (no client-side key).
 let artEndpoint="";
 try{artEndpoint=localStorage.getItem(ART_PREF)??officialEndpoint}catch{}
 const localArt=new Map(), localURLs=new Map(), apiArt=new Map(), apiPending=new Map();

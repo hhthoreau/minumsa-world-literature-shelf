@@ -57,7 +57,7 @@ python3 update_catalog.py
 1. https://developers.yes24.com/ 에서 본인의 API Key를 발급합니다.
 2. Cloudflare Workers에서 이 저장소를 연결해 `minumsa-artwork` Worker를 생성합니다. 필요한 설정은 `wrangler.jsonc`입니다.
 3. Worker Settings → Variables and Secrets에서 이름 `YES24_API_KEY`로 **Secret**을 등록합니다. 키를 GitHub 코드나 정적 HTML, 채팅 등에 저장하지 마세요.
-4. Worker URL을 웹사이트 설정 → 예스24 공식 이미지 연동에 입력해 연결 상태를 확인합니다.
+4. 배포된 Worker(https://minumsa-artwork.hhthoreau.workers.dev)는 웹사이트 기본값으로 연결됩니다. 웹사이트 설정 → 예스24 공식 이미지 연동에서 연결 상태를 확인하거나 연결을 해제할 수 있습니다.
 5. Cloudflare Rate Limiting binding `ART_RATE_LIMIT`이 동작해야 합니다. 호출 허용 출처는 현재 GitHub Pages 도메인으로 한정하고, 권번 범위 제한 및 IP별 요청 제한을 적용합니다. 공개 서버이므로 Origin 제한만으로 인증을 대체하지 않습니다.
 
 ISBN은 확인된 44번만 입력되어 있습니다. 나머지는 제목, 저자, 출판사, 시리즈를 엄격히 대조하고 고유 후보가 없으면 미확인으로 처리합니다. 실제 전권의 이미지 제공 여부와 API 응답을 별도 검증해야 합니다. 기존 데이터 파일과 독서 기록은 유지됩니다.
