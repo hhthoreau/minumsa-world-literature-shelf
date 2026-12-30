@@ -42,3 +42,22 @@ python3 update_catalog.py
 - 데이터: [민음사 공식 도서목록](https://minumsa.com/booklist-download/) 및 보완 서지 정보
 - 인터랙션 영감: [MengTo / complete-shelf](https://github.com/mengto/complete-shelf) — 천 표지, 책장 탐색, 3D 도서 상세 보기 아이디어. 해당 저장소에서 별도 라이선스 파일을 확인하지 못해 코드, 커버 이미지, 텍스처 또는 음원을 가져오지 않았습니다. 이 프로젝트는 CSS와 순수 JavaScript로 독립 구현했습니다.
 - 가상 표지는 등록된 실제 민음사 표지를 복제한 것이 아닙니다.
+
+## 실물 이미지 지원 (v1.1)
+
+- 책장 / 표지 갤러리 / 목록 보기와 3D 뷰어에 앞표지, 책등, 뒤표지를 적용할 수 있습니다.
+- 상세 화면의 **실물 이미지 등록 / 변경**에서 JPEG, PNG, WebP 사진을 등록합니다. 브라우저 IndexedDB에만 보관되며 서버나 공개 GitHub에는 올라가지 않습니다. 설정의 일괄 등록은 `044-front.jpg`, `044-spine.png`, `044-back.webp` 형태의 파일명을 지원합니다. 사진은 1,200px 이하로 축소 저장합니다.
+- 실제 이미지가 없거나 비율이 비정상적인 대체 이미지이면 원래 가상 디자인을 표시합니다. 이미지 등록은 기존 소장/독서 기록에 영향을 주지 않습니다. 독서 기록 JSON 백업에는 사진이 포함되지 않습니다.
+- 예스24 공식 API 연결은 별도 Cloudflare Workers 백엔드에서 사용합니다. 이미지와 도서 정보는 해당 API 약관에 맞게 매 화면에서 필요한 도서만 조회하고, 최대 1시간 일시 캐시하며 영구 저장하거나 재배포하지 않습니다. 화면에는 출처와 예스24 상품 링크를 표시합니다.
+- API 응답 자체는 책등·뒷표지 대체 이미지의 존재를 구별해 주지 않으므로 비율 및 로딩 오류로 걸러내되 실제 이미지 등록 여부는 추가 눈검증이 필요합니다.
+- API 사용 조건: https://developers.yes24.com/support/faq
+
+### 자동 연동 배포 (API 키 필요)
+
+1. https://developers.yes24.com/ 에서 본인의 API Key를 발급합니다.
+2. Cloudflare Workers에서 이 저장소를 연결해 `minumsa-artwork` Worker를 생성합니다. 필요한 설정은 `wrangler.jsonc`입니다.
+3. Worker Settings → Variables and Secrets에서 이름 `YES24_API_KEY`로 **Secret**을 등록합니다. 키를 GitHub 코드나 정적 HTML, 채팅 등에 저장하지 마세요.
+4. Worker URL을 웹사이트 설정 → 예스24 공식 이미지 연동에 입력해 연결 상태를 확인합니다.
+5. Cloudflare Rate Limiting binding `ART_RATE_LIMIT`이 동작해야 합니다. 호출 허용 출처는 현재 GitHub Pages 도메인으로 한정하고, 권번 범위 제한 및 IP별 요청 제한을 적용합니다. 공개 서버이므로 Origin 제한만으로 인증을 대체하지 않습니다.
+
+ISBN은 확인된 44번만 입력되어 있습니다. 나머지는 제목, 저자, 출판사, 시리즈를 엄격히 대조하고 고유 후보가 없으면 미확인으로 처리합니다. 실제 전권의 이미지 제공 여부와 API 응답을 별도 검증해야 합니다. 기존 데이터 파일과 독서 기록은 유지됩니다.

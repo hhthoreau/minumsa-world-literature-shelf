@@ -1,0 +1,6 @@
+exclude:
+  - artwork-worker.mjs
+  - artwork-catalog.json
+  - wrangler.jsonc
+  - test-artwork.mjs
+  - update_catalog.py
